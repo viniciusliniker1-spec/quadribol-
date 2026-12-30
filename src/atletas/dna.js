@@ -1,0 +1,24 @@
+// Pessoas: sorteio de traços, nomes e aparência
+import {rng,clamp} from '../util.js';
+export const CABELOS={m:['short01','short02','short03','short04','afro01','raspado','bob02','braid01','ponytail01'],f:['bob01','bob02','long01','ponytail01','braid01','afro01','short04','raspado']};
+export const NOME_CABELO={short01:'Curto com volume',short02:'Curto clássico',short03:'Curto rente',short04:'Repicado',afro01:'Black power',raspado:'Raspado',bob01:'Chanel longo',bob02:'Chanel',long01:'Longo',ponytail01:'Rabo de cavalo',braid01:'Trança'};
+export const COR_CABELO={preto:'#15110f',castanhoEscuro:'#2c1b12',castanho:'#4e3020',mel:'#7a5230',loiro:'#c09a5c',ruivo:'#8a3a1a',cobre:'#a85a28',grisalho:'#8d8a86',platina:'#e2dccd',azul:'#1f5fa8',rosa:'#c84f86',verde:'#1f8a62',vinho:'#6a1630'};
+export const OLHOS=['brown','brownlight','green','blue','grey','deepblue'];
+export const TRACOS={'cab.larg':'Largura do rosto','cab.alt':'Altura do rosto','cab.gordura':'Bochechas cheias','nariz.larg':'Largura do nariz','nariz.comp':'Comprimento do nariz','nariz.curva':'Curva do nariz','nariz.ponta':'Ponta do nariz','boca.larg':'Largura da boca','boca.sup':'Lábio superior','boca.inf':'Lábio inferior','queixo.larg':'Largura do queixo','queixo.prom':'Projeção do queixo','queixo.osso':'Mandíbula','macas':'Maçãs do rosto','olho.tam':'Tamanho dos olhos','olho.dist':'Distância dos olhos','olho.canto':'Canto dos olhos','olho.abre':'Abertura dos olhos','sobr.alt':'Altura da sobrancelha','sobr.ang':'Ângulo da sobrancelha','orelha':'Orelhas'};
+const EXTRA=['nariz.prof','nariz.narina','nariz.pontalarg','boca.alt','boca.canto','queixo.alt','queixo.mand','bochecha','olho.bolsa','testa.alt','testa.prof','orelha.aba','pescoco','ombros'];
+const N={m:'Caio,Davi,Heitor,Ícaro,Otávio,Raul,Tomás,Vicente,Yuri,Bento,Joaquim,Murilo,Nilo,Ravi,Samuel,Téo,Ubiratan,Zeca,Anselmo,Breno,Cícero,Dante,Elias,Fábio,Gael,Hélio,Ítalo,Jonas,Kauã,Levi,Moisés,Noel,Pablo,Rui,Sílvio,Túlio,Wesley,Akira,Jairo,Lino'.split(','),f:'Alice,Bianca,Cora,Dandara,Elis,Flora,Giovana,Helena,Iara,Jade,Kelly,Lívia,Maitê,Nina,Olívia,Pietra,Rosa,Sofia,Tainá,Úrsula,Valentina,Yasmin,Zuri,Aurora,Beatriz,Clara,Débora,Eloá,Fernanda,Isadora,Jurema,Luana,Marina,Naomi,Raíssa,Sayuri,Teresa,Vitória,Janaína,Ana'.split(',')};
+const S='Aguiar,Barreto,Cardoso,Dornelas,Esteves,Falcão,Guimarães,Horta,Imada,Jardim,Klein,Lacerda,Macedo,Nakamura,Ottoni,Peixoto,Queiroz,Rezende,Sampaio,Tavares,Uchoa,Vasques,Werneck,Xavier,Yamada,Zanetti,Alencar,Bastos,Cunha,Drummond,Freitas,Galvão,Leal,Moura,Novaes,Paiva,Ramalho,Siqueira,Teles,Valente'.split(',');
+export function sortear(semente,o={}){
+ const r=rng(semente),sexo=o.sexo||(r()<.5?'m':'f');
+ const tipo=r.peso({negro:24,pardo:34,branco:22,asiatico:10,indigena:10});let af=0,as=0,ca=0;
+ if(tipo==='negro'){af=r.faixa(.78,1);ca=1-af;}else if(tipo==='pardo'){af=r.faixa(.3,.62);as=r.faixa(0,.2);ca=1-af-as;}else if(tipo==='branco'){ca=r.faixa(.85,1);af=1-ca;}else if(tipo==='asiatico'){as=r.faixa(.8,1);ca=1-as;}else{as=r.faixa(.45,.6);af=r.faixa(.15,.3);ca=1-as-af;}
+ const rosto={};const g=(k,a)=>{const v=clamp(r.gauss()*a,-.95,.95);if(Math.abs(v)>.06)rosto[k]=+v.toFixed(2);};
+ for(const k in TRACOS)g(k,k.startsWith('nariz')?.36:k.startsWith('olho')?.26:.32);for(const k of EXTRA)g(k,.26);if(sexo==='m')rosto['ombros']=clamp((rosto['ombros']||0)+.2,-1,1);
+ const fs=['oval','round','square','rectangular','triangular','invertedtriangular','diamond'];const forma={[r.de(fs)]:+r.faixa(.15,.6).toFixed(2)};
+ let cor;if(af>.6)cor=r.peso({preto:70,castanhoEscuro:22,cobre:3,platina:3,azul:2});else if(as>.4)cor=r.peso({preto:80,castanhoEscuro:15,vinho:3,azul:2});else if(ca>.8)cor=r.peso({castanhoEscuro:22,castanho:28,mel:16,loiro:16,ruivo:9,preto:7,platina:2});else cor=r.peso({preto:36,castanhoEscuro:38,castanho:16,mel:6,cobre:3,rosa:1});
+ let cab=r.de(CABELOS[sexo]);if(af>.6)cab=sexo==='m'?r.de(['afro01','raspado','raspado','short03','braid01','afro01']):r.de(['afro01','braid01','braid01','ponytail01','afro01','raspado']);if(cab==='afro01'&&(as>.5||ca>.85))cab='short01';
+ const olho=ca>.75?r.peso({brown:30,brownlight:24,green:16,blue:16,grey:8,deepblue:6}):ca>.4?r.peso({brown:55,brownlight:30,green:12,grey:3}):r.peso({brown:85,brownlight:15});
+ return{sexo,af:+af.toFixed(2),as:+as.toFixed(2),ca:+ca.toFixed(2),altura:+clamp(r.gauss()*.36+.12,-.8,.95).toFixed(2),peso:+clamp(r.gauss()*.22-.12,-.6,.55).toFixed(2),musculo:+clamp(r.gauss()*.25+(o.musculo??.35),-.4,1).toFixed(2),rosto,forma,
+  tom:+clamp(r.gauss()*.28,-.8,.8).toFixed(2),cabelo:cab,corCabelo:cor,olho,sobr:r.de(sexo==='m'?[1,4,6,8]:[2,6,8,10]),barba:sexo==='m'?+(r()<.45?r.faixa(.25,.95):r.faixa(0,.12)).toFixed(2):0,sardas:ca>.6&&r()<.4?+r.faixa(.3,.9).toFixed(2):r()<.08?.3:0,
+  oculos:r()<.55?(r()<.4?'olhos':'testa'):null,touca:!!o.touca||r()<.12,semente:typeof semente==='number'?semente:0,nome:o.nome||r.de(N[sexo]),sobrenome:r.de(S)};
+}
