@@ -32,7 +32,7 @@ export class Cena{
  // ----------------------------------------------- corpo de cada atleta
  atualizar(Q,dt){this.Q=Q;const M=this.M,n=Q.a.length;this.t=(this.t||0)+dt;const bw=_c.set(Q.b.x,Q.b.y,Q.b.z).clone();this.rast.tique(dt);
   for(let i=0;i<n;i++){const o=Q.a[i],A=this.at[i],g=A.g,guard=M.a[i].pos==='guardiao';const d=this.cam?_a.set(o.x,o.y,o.z).distanceTo(this.cam.position):10;
-   let bank=clamp(-o.yr*.42,-1.05,1.05)*(1+.25*o.deriva);if(guard){const lx=o.vx*Math.cos(o.yaw)-o.vz*Math.sin(o.yaw);bank=clamp(-lx*.045,-.6,.6);}
+   let bank=-Math.tanh(o.yr*.34)*.80*(1+.22*o.deriva);if(guard){const lx=o.vx*Math.cos(o.yaw)-o.vz*Math.sin(o.yaw);bank=clamp(-lx*.045,-.6,.6);}
    A.bank=damp(A.bank,bank,8,dt);A.pit=damp(A.pit,o.pitch,16,dt);let roll=0;if(o.acao==='giro'){const u=clamp(o.ta/o.da),e=u<.5?2*u*u:1-2*(1-u)*(1-u);roll=-o.gs*TAU*e;}else if(o.tonto){A.giro=(A.giro||0)+dt*(o.acao==='atingido'?7:0);roll=Math.sin(o.ta*9)*.55*Math.max(0,1-o.ta/(o.da||1));}
    g.position.set(o.x,o.y,o.z);g.rotation.set(-A.pit-(o.acao==='atingido'?.35*Math.sin(o.ta*6)*(1-o.ta/o.da):0),o.yaw,A.bank+roll);g.updateMatrix();g.updateMatrixWorld(true);
    // LOD e corte por campo de visão
@@ -66,20 +66,23 @@ export class Cena{
   c.updateMatrixWorld();(this.fru??=new T.Frustum()).setFromProjectionMatrix(_m.multiplyMatrices(c.projectionMatrix,c.matrixWorldInverse));this.R.render(this.s,c);}
  // ----------------------------------------------- câmeras
  tremer(f){this.sac=Math.min(1.2,this.sac+f);}
- camJogo(dt,ent){const o=this.Q.a[this.M.eu.i],k=this.k,ret=innerHeight>innerWidth,g=this.M.eu.pos==='guardiao';const alvo=ent?.camAlvo;
-  let yaw=o.yaw,pit=o.pitch*.72;if(g){const s=this.M.dirZ(this.M.eu.eq);const dx=this.Q.b.x-o.x,dz=Math.max(12,Math.abs(this.Q.b.z-o.z));yaw=(s>0?0:Math.PI)+Math.atan2(dx*s*.45,dz)*s*1;pit=clamp((this.Q.b.y-o.y)/dz*.4,-.2,.25);}
-  else if(alvo){const dx=alvo.x-o.x,dy=alvo.y-o.y,dz=alvo.z-o.z,dh=Math.hypot(dx,dz),e=angd(o.yaw,Math.atan2(dx,dz));const w=dh>4?(ent.foco?.46:.14):0;yaw+=clamp(e,-1.5,1.5)*w;pit=lerp(pit,clamp(Math.atan2(dy,Math.max(dh,5)),-.7,.7),ent.foco?.42:.12);}
+ camJogo(dt,voo){const o=this.Q.a[this.M.eu.i],k=this.k,ret=innerHeight>innerWidth,g=this.M.eu.pos==='guardiao';
+  // de linha: a câmera é a do voo, sempre atrás, sem puxar para a bola. Guardião: olha o campo e acompanha a bola
+  let yaw=voo.yaw,pit=voo.cam;if(g){const s=this.M.dirZ(this.M.eu.eq);const dx=this.Q.b.x-o.x,dz=Math.max(12,Math.abs(this.Q.b.z-o.z));yaw=(s>0?0:Math.PI)+Math.atan2(dx*s*.45,dz)*s*1;pit=clamp((this.Q.b.y-o.y)/dz*.4,-.2,.25);}
   if(k.ini){k.yaw=yaw;k.pitch=pit;k.p.set(o.x,o.y,o.z);k.ini=false;k.v=new V();}
-  k.yaw+=angd(k.yaw,yaw)*(1-Math.exp(-(g?5:6.2)*dt));k.pitch=damp(k.pitch,pit,5,dt);k.p.x=damp(k.p.x,o.x,20,dt);k.p.y=damp(k.p.y,o.y,14,dt);k.p.z=damp(k.p.z,o.z,20,dt);k.v.set(o.vx,o.vy,o.vz);
+  if(g){k.yaw+=angd(k.yaw,yaw)*(1-Math.exp(-5*dt));k.pitch=damp(k.pitch,pit,5,dt);}else{k.yaw=yaw;k.pitch=pit;}
+  k.p.x=damp(k.p.x,o.x,22,dt);k.p.y=damp(k.p.y,o.y,16,dt);k.p.z=damp(k.p.z,o.z,22,dt);k.v.set(o.vx,o.vy,o.vz);
   const tb=o.turbo||o.imp?1:0;k.tr=damp(k.tr,tb,4,dt);k.dist=damp(k.dist,(g?7.4:ret?6.7:6.0)+k.tr*.9+(o.carga>0?-1.0:0),4.5,dt);const fov=(ret?70:58)+k.tr*13+clamp(o.esp-20,0,16)*.35-(o.carga>0?6:0);k.fov=damp(k.fov,fov,4.5,dt);
   const cp=Math.cos(k.pitch),dx=Math.sin(k.yaw)*cp,dy=Math.sin(k.pitch),dz=Math.cos(k.yaw)*cp;const alt=g?1.6:ret?2.35:1.95;const c=this.cam;c.position.set(k.p.x-dx*k.dist,k.p.y-dy*k.dist+alt,k.p.z-dz*k.dist);
   // não atravessa o chão nem a arquibancada
   c.position.y=Math.max(1.2,c.position.y);const q=(c.position.x/61)**2+(c.position.z/103)**2;if(q>1){const s=1/Math.sqrt(q);c.position.x*=s;c.position.z*=s;}
   for(const f of this.arena.fach)f.f.visible=!(Math.abs(c.position.z)>CAMPO.Z-.8&&Math.sign(c.position.z)===f.s&&Math.abs(c.position.x)<20);
   this.sac=Math.max(0,this.sac-dt*2.6);const s2=this.sac*this.sac*.35+k.tr*.012,t=this.t*31;c.position.x+=Math.sin(t*1.1)*s2;c.position.y+=Math.sin(t*1.7+1)*s2;
-  _a.set(k.p.x+dx*13,k.p.y+dy*13+(ret?1.0:.7),k.p.z+dz*13);c.up.set(0,1,0);c.lookAt(_a);const A=this.at[this.M.eu.i];k.rz=damp(k.rz||0,A.bank*(g?.03:.16),5,dt);c.rotateZ(k.rz);c.fov=k.fov;c.updateProjectionMatrix();this.foco=_b.set(k.p.x+dx*10,k.p.y,k.p.z+dz*10).clone();this.vento.atualizar(dt,c,o.esp,k.tr*(o.esp>24?1:.3));this.foto=-1;}
+  _a.set(k.p.x+dx*13,k.p.y+dy*13+(g?(ret?1:.7):ret?-1.7:-.3),k.p.z+dz*13);c.up.set(0,1,0);c.lookAt(_a);const A=this.at[this.M.eu.i];k.rz=damp(k.rz||0,A.bank*(g?.03:.09),5,dt);c.rotateZ(k.rz);c.fov=k.fov;c.updateProjectionMatrix();this.foco=_b.set(k.p.x+dx*10,k.p.y,k.p.z+dz*10).clone();this.vento.atualizar(dt,c,o.esp,k.tr*(o.esp>24?1:.3));this.foto=-1;}
  // enquadramento de um atleta de frente, para apresentação e comemoração
  camAtleta(i,t,dt,o={}){const a=this.Q.a[i],c=this.cam,g=this.at[i],w=(o.ang??.5)+t*(o.gira??.25),d=(o.dist??2.5)*(innerHeight>innerWidth?1.18:1);_a.set(Math.sin(a.yaw+w)*d,(o.alt??.45)+Math.sin(t*.7)*.08,Math.cos(a.yaw+w)*d);c.position.set(a.x+_a.x,Math.max(1.3,a.y+_a.y),a.z+_a.z);c.up.set(0,1,0);const h=g.an.g.peito.p.y;c.lookAt(a.x,a.y+h*.85+(o.sobe??.1),a.z);c.fov=o.fov??38;c.updateProjectionMatrix();this.foto=o.olha===false?-1:i;this.foco=_b.set(a.x,a.y,a.z).clone();this.vento.m.visible=false;for(const f of this.arena.fach)f.f.visible=true;this.k.ini=true;}
+ // último recurso em aparelho lento: abre mão da sombra dinâmica
+ aliviar(){if(!this.sol.castShadow)return false;this.sol.castShadow=false;return true;}
  camLivre(p,a,f=50){const c=this.cam;c.position.copy(p);c.up.set(0,1,0);c.lookAt(a);c.fov=f;c.updateProjectionMatrix();this.foco=new V().copy(a);this.vento.m.visible=false;this.foto=-1;for(const x of this.arena.fach)x.f.visible=true;this.k.ini=true;}
  camRepete(Q,t,G){ // atrás e ao lado da bola, olhando para o sino
   const b=Q.b,s=Math.sign(G.z),c=this.cam;const k=suave(0,1,t);const ld=G.x>=0?1:-1;_a.set(lerp(b.x+5*ld,G.x+15*ld,k),lerp(b.y+3,G.y+4,k),lerp(b.z-s*10,G.z-s*31,k));const qe=(_a.x/58)**2;if(qe>1)_a.x/=Math.sqrt(qe);if(this.modoAnt!=='repete')c.position.copy(_a);else c.position.lerp(_a,.12);c.up.set(0,1,0);const wl=lerp(.35,.72,k);_b.set(lerp(b.x,G.x,wl),lerp(b.y,G.y,wl),lerp(b.z,G.z,wl));c.lookAt(_b);c.fov=damp(c.fov,innerHeight>innerWidth?58:44,3,.016);c.updateProjectionMatrix();this.foco=_b.clone();this.vento.m.visible=false;this.foto=-1;for(const f of this.arena.fach)f.f.visible=true;this.k.ini=true;}

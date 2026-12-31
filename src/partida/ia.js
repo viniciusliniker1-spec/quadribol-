@@ -30,7 +30,7 @@ export function postura(M,eq){const base=M.o.times[eq].estilo||M.o.times[eq].t.e
 function jogar(M,a,dt,n){const b=M.bola,s=M.dirZ(a.eq),g=a.ia,E=M.eq[a.eq],R=M.eq[1-a.eq],est=postura(M,a.eq);
  if(b.dono===a)return conduzir(M,a,dt,n,est);
  // raio: escolhe alvo
- if(a.pos==='raio'&&a.cargas>0&&M.t>(g.tr||0)){g.tr=M.t+.35+n.reac+M.r()*.5;let alvo=null;if(b.dono&&b.dono.eq!==a.eq&&b.dono.pos!=='guardiao')alvo=b.dono;else if(M.cometa.on&&M.cometa.sync[1-a.eq]>.35)alvo=R[5];if(alvo){const d=dist(a.p,alvo.p);if(d<42&&d>4&&M.r()<.30+.22*M.nivelDe(a)&&alvo.at0<=0)M.lancarRaio(a,alvo);}}
+ if(a.pos==='raio'&&a.cargas>0&&M.t>(g.tr||0)){g.tr=M.t+.35+n.reac+M.r()*.5;let alvo=null;if(b.dono&&b.dono.eq!==a.eq&&b.dono.pos!=='guardiao')alvo=b.dono;else if(M.cometa.on&&M.cometa.sync[1-a.eq]>.35)alvo=R[5];if(alvo){const d=dist(a.p,alvo.p);if(d<42&&d>4&&M.t-(alvo.golpe??-99)>M.folga(alvo)&&!M.raios.some(r=>r.alvo===alvo)&&M.r()<.30+.22*M.nivelDe(a)&&alvo.at0<=0)M.lancarRaio(a,alvo);}}
  if(!b.dono){
   if(b.tipo==='passe'){if(b.alvo===a){const k=.25;return M.irPara(a,{x:b.p.x+b.v.x*k,y:b.p.y+b.v.y*k,z:b.p.z+b.v.z*k},.9,{raio:4});}
    if(b.alvo&&b.alvo.eq!==a.eq&&dist(a.p,b.p)<15)return M.irPara(a,{x:b.p.x+b.v.x*.3,y:b.p.y+b.v.y*.3,z:b.p.z+b.v.z*.3},1,{turbo:true});}
@@ -50,7 +50,7 @@ function marcar(M,a,dt,n,est){const b=M.bola,s=M.dirZ(a.eq),R=M.eq[1-a.eq],E=M.e
   const press=E.filter(e=>e.pos!=='guardiao'&&!(e.pos==='cacador'&&M.cometa.on)&&e.at0<=0&&e!==M.eu).map(e=>({e,d:dist(e.p,c.p)+(((c.p.z-e.p.z)*s>0)?7:0)})).sort((p,q)=>p.d-q.d);
   const np=(est==='pressao'?2:1)+(M.eu&&M.eu.eq===a.eq?0:n.press>1.2?1:0),r=press.findIndex(p=>p.e===a);
   if(r>=0&&r<np){const d=dist(a.p,c.p),L=clamp(d/32,.05,.7),t={x:c.p.x+c.v.x*L,y:c.p.y+c.v.y*L,z:c.p.z+c.v.z*L-(r?s*4:0)};
-   if(d<5.2&&a.cdD<=0&&M.t>(g.tb||0)){g.tb=M.t+.2+n.reac*(.8+M.r());if(M.r()<.62*n.press*(1+(a.pe.dur||0)*.35))M.desarmar(a);}
+   if(d<5.2&&a.cdD<=0&&M.t>(g.tb||0)&&(c.resp||0)<M.t+.1){g.tb=M.t+.2+n.reac*(.8+M.r());if(M.r()<.62*n.press*(1+(a.pe.dur||0)*.35))M.desarmar(a);}
    return M.irPara(a,t,1,{turbo:d>5&&a.fol>.18,raio:.6});}}
  // marcação individual do lado do gol
  const al=R[[0,2,1,3,4,5][a.k]],q=al&&al.pos!=='guardiao'?al:R[3],gx=0,gz=-s*CAMPO.Z,k=est==='defesa'?.31:.25;
@@ -64,7 +64,7 @@ function conduzir(M,a,dt,n,est){const s=M.dirZ(a.eq),g=a.ia,R=M.eq[1-a.eq],zg=CA
   const lim=(est==='chute'?.36:.44)+(dg<33?-.12:0)+(M.r()-.5)*.16-(a.pe.arr||0)*.09+(M.tf<8?9:Math.max(0,1-M.tf/18)*.5);
   if(best>lim){a.carregando=true;a.carga=.12;g.arco=arc;g.solta=M.r()<.10+.09*M.nivelDe(a)+.10*f(a.at.arr)?.8:M.r()<.7?.50+M.r()*.2:.94+M.r()*.2;}
   else{const ped=M.eu&&M.eu.eq===a.eq&&M.eu!==a&&M.eu.pedido>M.t-1.4&&M.eu.pos!=='guardiao';let t=ped?M.eu:M.escolherPasse(a,{x:0,y:0,z:s*.35});if(!ped&&M.eu&&M.eu.eq===a.eq&&M.eu!==a&&M.eu.pos!=='guardiao'&&M.eu.at0<=0&&M.aberto(a,M.eu)>.55&&dist(a.p,M.eu.p)<46&&(M.eu.p.z-a.p.z)*s>-14&&M.r()<.55)t=M.eu;
-   if(t){const ab=M.aberto(a,t),av=(t.p.z-a.p.z)*s;let v=ab*.8+av*.018+(di<7?.45:0)+(est==='toque'?.18:est==='velocidade'&&av>14?.2:0)+(ped?.7:0)-.62+(a.pe.pas||0)*.16;if(t===M.eu)v+=.34;if(dg<34&&!ped)v+=.08;if(ab>.28&&v+(M.r()-.5)*.35>.12)M.passar(a,{x:t.p.x-a.p.x,y:t.p.y-a.p.y,z:t.p.z-a.p.z},av>26);}}}
+   if(t){const ab=M.aberto(a,t),av=(t.p.z-a.p.z)*s;let v=ab*.8+av*.018+(di<7?.45:0)+(est==='toque'?.18:est==='velocidade'&&av>14?.2:0)+(ped?.7:0)-.62+(a.pe.pas||0)*.16;if(t===M.eu)v+=.34;if(dg<34&&!ped)v+=.08;/* conduz antes de tocar: sem isso vira pingue-pongue */const pos=M.t-(a.desde??-9);if(!ped)v-=di<6.5?.55*clamp(1-pos/.6):.62*clamp(1-pos/(est==='toque'?1.9:2.6));if(ab>.28&&v+(M.r()-.5)*.35>.12)M.passar(a,{x:t.p.x-a.p.x,y:t.p.y-a.p.y,z:t.p.z-a.p.z},av>26);}}}
  if(M.bola.dono!==a)return M.irPara(a,{x:0,y:24,z:s*zg},.7);
  // rota: rumo ao campanário, escapando do marcador
  let tx=clamp(a.p.x*.75,-22,22)*(pz>30?.55:1),ty=25+Math.sin(M.t*.8+a.i)*5,tz=s*(zg-27);if(ini&&di<16){const ex=a.p.x-ini.p.x,ey=a.p.y-ini.p.y,fr=(ini.p.z-a.p.z)*s;if(fr>-3){tx+=Math.sign(ex||1)*(18-di)*1.5;ty+=Math.sign(ey||1)*(16-di)*.8;}}

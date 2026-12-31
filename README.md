@@ -27,18 +27,21 @@ O cometa aparece duas vezes por jogo e não encerra a partida. Empate leva ao si
 
 | Ação | Celular | Teclado |
 | --- | --- | --- |
-| Voar | Manche à esquerda | WASD ou setas |
+| Voar | Aponte o manche para onde quer ir; solte para planar e parar | WASD |
+| Olhar, subir e descer | Arraste o lado direito, ou deslize sem soltar o Turbo | Setas |
 | Turbo | Turbo | Shift |
-| Arremesso, defesa, raio ou desarme | Botão dourado: segure e solte no verde | Espaço |
-| Passe ou pedir a bola | Passe | E |
+| Arremesso, defesa, raio ou desarme | Botão dourado: segure e solte no verde; deslize para escolher o sino | Espaço |
+| Passe ou pedir a bola | Passe: vai para o nome marcado em verde | E |
 | Giro | Giro | Q |
 | Derrapagem | Derrapa | F ou Ctrl |
 | Asas de Ouro (com a barra cheia) | Asas | R |
-| Recentrar a assistência | Foco | C |
+| Virar a câmera para o lance | Foco (pulsa quando ele está fora da vista) | C |
 | Trocar de atleta (partida rápida) | Trocar | T |
 | Pausa | Pausa | P ou Esc |
 
 A tela *Como jogar* e o botão *Controles* da pausa trazem a lista completa. Controle de videogame também é reconhecido.
+
+A assistência ajuda só na altura e puxa de leve quando você já voa na direção do lance. Sem toque, o atleta não vira nem anda sozinho. Em *Ajustes* dá para mudar a força da ajuda, voltar ao voo antigo (*Avião*) e mostrar os quadros por segundo.
 
 ### Modos
 
@@ -67,7 +70,7 @@ O `sw.js` leva uma versão calculada do conteúdo. Sem rodar o build, quem já i
 
 | Pasta | Conteúdo |
 | --- | --- |
-| `src/partida` | Regras e física (`sim.js`), IA (`ia.js`), câmera e cena, entradas, HUD |
+| `src/partida` | Regras e física (`sim.js`), do dedo ao voo (`voo.js`), IA (`ia.js`), câmera e cena, entradas, HUD |
 | `src/atletas` | Malha, variação de corpo e rosto, pintura, animação |
 | `src/mundo` | Arena, céus, planador, efeitos |
 | `src/carreira` | Calendário, evolução, contratos, eventos |
