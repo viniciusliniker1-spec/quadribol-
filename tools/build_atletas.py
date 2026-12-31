@@ -5,12 +5,12 @@ Saída:   work/out/atletas_raw/*.bin + manifest.json (depois tools/lod.mjs compa
 Uso:     python3 tools/build_atletas.py
 """
 import sys, json, os
-sys.path.insert(0, os.environ.get('MH_LIB', '/home/claude/work'))
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from mh import *
 import numpy as np
 from collections import defaultdict
 
-OUT = os.environ.get('OUT', '/home/claude/work/out/atletas_raw'); os.makedirs(OUT, exist_ok=True)
+OUT = os.environ.get('OUT', TRAB + 'out/atletas_raw'); os.makedirs(OUT, exist_ok=True)
 rng = np.random.RandomState(7)
 
 # ---------------------------------------------------------------- referências

@@ -23,7 +23,7 @@ export class Atleta{
   const [tp,tk,tc]=await Promise.all([pele(touca&&d.cabelo!=='raspado'?d:d,o.idade||20,o.tamPele||512),o.texKit||uniforme(o.time,{num:o.num,nome:o.nome||d.sobrenome,couro:o.couro,metal:o.metal},o.tamKit||512),textura(cn)]);
   a.mat={pele:matPele(tp),kit:matKit(tk),cabelo:matCabelo(tc,mix(cor,'#a9a6a0',gris))};
   const L={pele:['cabeca','dedos','olhos'],kit:[...BASEKIT,...(o.dorsal?['dorsal']:[]),...(touca?['touca']:[]),...(d.oculos&&!(cab==='afro01'&&d.oculos==='testa')?['oculos']:[])],cabelo:[...(cn!=='cab_nada'?[cn]:[]),'sob_'+(d.sobr||1),'cilios']};
-  a.testa=d.oculos==='testa';a.lods=[];a.expr=o.expr?['ex.piscar','ex.sorriso','ex.esforco','ex.espanto']:null;
+  if(o.partes)Object.assign(L,o.partes);a.testa=d.oculos==='testa';a.lods=[];a.expr=o.expr?['ex.piscar','ex.sorriso','ex.esforco','ex.espanto']:null;
   // óculos na testa: gira as posições antes de montar
   for(const n of o.niveis||[1]){const g=new T.Group();for(const k in L){const G=geometria(P,d.sexo,L[k],n,1,k!=='kit'?a.expr:null);if(!G.index.count)continue;if(k==='kit'&&a.testa&&L.kit.includes('oculos'))subirOculos(G,L.kit,n,J);const m=new T.SkinnedMesh(G,a.mat[k]);m.bind(a.esq,new T.Matrix4());m.frustumCulled=false;m.castShadow=!!o.sombra;m.receiveShadow=!!o.recebe;m.name=k;g.add(m);if(a.expr&&k!=='kit'){m.morphTargetInfluences=[0,0,0,0];(a.faces??=[]).push(m);}}a.lods.push({n,g});a.grupo.add(g);}
   a.nivel(0);return a;}

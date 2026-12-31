@@ -37,3 +37,12 @@ export const SELECOES=[
 export const TODOS=[...NINHOS,...CLUBES,...SELECOES];
 export const time=id=>TODOS.find(t=>t.id===id);
 export const ESTILOS={pressao:'Pressão alta',toque:'Troca de passes',chute:'Arremesso de longe',velocidade:'Contra-ataque',defesa:'Bloco fechado'};
+export const ESCOLAS=[
+ t('maraberto','Colégio Mar Aberto','Mar Aberto','MAB','#0b6fa4','#ffe9b0','#ff6b4a','#ffe9b0','ondas',['longo','lisa','#ff6b4a'],{forca:71,estilo:'toque'}),
+ t('dunas','Liceu das Dunas','Dunas','DUN','#e0a24a','#7a2d1d','#fff2d6','#7a2d1d','faixa',['curto','topete','#fff2d6'],{forca:70,estilo:'velocidade'}),
+ t('pampa','Escola Pampa Livre','Pampa','PAM','#2f6b46','#e9e4cf','#b8342b','#e9e4cf','chevron',['gancho','lisa','#e9e4cf'],{forca:73,estilo:'pressao'}),
+ t('rionegro','Instituto Rio Negro','Rio Negro','RNE','#15211d','#37b27a','#f2c84b','#15211d','degrade',['curvo','leque','#37b27a'],{forca:74,estilo:'toque'}),
+ t('cordilheira','Academia Cordilheira','Cordilheira','COR','#8a1f3d','#dfe7ee','#3d6fb0','#dfe7ee','raios',['gancho','dupla','#dfe7ee'],{forca:75,estilo:'defesa'}),
+ t('alisios','Escola dos Alísios','Alísios','ALI','#1f9aa8','#ffffff','#f5b82e','#0f4b57','listras',['longo','leque','#f5b82e'],{forca:74,estilo:'chute'}),
+ t('aurora','Colégio Aurora Austral','Aurora','AUR','#3a2a78','#8ff0d0','#ffffff','#1e1546','azulejo',['coruja','topete','#8ff0d0'],{forca:76,estilo:'defesa'})];
+TODOS.push(...ESCOLAS);

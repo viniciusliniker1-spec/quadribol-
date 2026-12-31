@@ -1,0 +1,13 @@
+// assa a torcida: 16 pessoas x 2 poses, cor em cima e máscara da camisa embaixo
+import * as T from 'three';import {carregarMalha} from '../../src/atletas/malha.js';import {sortear,CABELOS} from '../../src/atletas/dna.js';import {Atleta} from '../../src/atletas/atleta.js';import {setBase} from '../../src/atletas/pintura.js';import {Animador} from '../../src/atletas/anim.js';
+setBase('/assets/tex/');const c=document.getElementById('c'),r=new T.WebGLRenderer({canvas:c,antialias:true,alpha:true,preserveDrawingBuffer:true});const S=1024;r.setSize(S,S,false);r.setClearColor(0,0);r.toneMapping=T.NoToneMapping;await carregarMalha('/assets/atletas.bin');r.autoClear=false;r.clear();
+const branco={c1:'#f4f4f4',c2:'#f4f4f4',c3:'#f4f4f4',calca:'#4a5468',nome:'x',desenho:'liso',ave:['curto','lisa','#f4f4f4']};const id=[9,14,19,24,28,33,38,45,52,60,70,30,16,22,41,12];
+const s=new T.Scene();s.add(new T.HemisphereLight('#fff','#99907f',2.3));const d=new T.DirectionalLight('#fff6e8',2.2);d.position.set(2,4,5);s.add(d);const cam=new T.OrthographicCamera(-.75,.75,1.05,-1.05,.1,20);cam.position.set(0,.04,8);
+for(let i=0;i<16;i++){const dna=sortear(900+i*7);dna.oculos=null;dna.touca=false;const a=await Atleta.criar({dna,idade:id[i],time:{...branco,calca:['#3d4a63','#6b5a48','#2f3440','#7d3f3f'][i%4]},num:'',nome:' ',niveis:[0],partes:{kit:['traje','luva','sapato','cano']}});const an=new Animador(a);
+ for(let p=0;p<2;p++){for(let k=0;k<80;k++)an.atualizar({emPe:true,esp:0,pose:p?(i%3===0?'aceno':'vitoria'):(['cruzado','orgulho','bola','cintura'][i%4]),yr:0,pitch:0,olhar:new T.Vector3(0,0,1)},1/60);a.grupo.position.y=-.95;s.add(a.grupo);a.grupo.updateMatrixWorld(true);
+  const w=S/8,h=S/8;for(let m=0;m<2;m++){const col=i%8,lin=(i>>3)+p*2+m*4;const old={};if(m){a.lods[0].g.children.forEach(x=>{old[x.name]=x.material;x.material=new T.MeshBasicMaterial({color:x.name==='kit'?'#fff':'#000',alphaTest:x.name==='cabelo'?.3:0,map:x.name==='cabelo'?x.material.map:null,side:2});});
+    // calça fica fora da máscara: recorta por altura
+    a.lods[0].g.children.forEach(x=>{if(x.name==='kit')x.material.onBeforeCompile=q=>{q.vertexShader='varying float yy;\n'+q.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\nyy=position.y;');q.fragmentShader='varying float yy;\n'+q.fragmentShader.replace('#include <color_fragment>','diffuseColor.rgb*=step(.12,yy);');};});}
+   r.setViewport(col*w,S-(lin+1)*h,w,h);r.setScissor(col*w,S-(lin+1)*h,w,h);r.setScissorTest(true);r.render(s,cam);if(m)a.lods[0].g.children.forEach(x=>x.material=old[x.name]);}
+  s.remove(a.grupo);}}
+window.png=()=>c.toDataURL('image/png');window.ready=1;

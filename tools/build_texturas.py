@@ -1,11 +1,11 @@
 """Asas de Ouro: recorta peles, cabelos, olhos e assa os mapas do uniforme (CC0 + procedural)."""
 import sys, os, json, glob
-sys.path.insert(0, os.environ.get('MH_LIB', '/home/claude/work'))
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import numpy as np, cv2
 from PIL import Image
 from mh import *
-OUT = os.environ.get('TEX', '/home/claude/quadribol-/assets/tex'); os.makedirs(OUT, exist_ok=True)
-RAW = '/home/claude/work/out/atletas_raw'
+OUT = os.environ.get('TEX', os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'assets', 'tex')); os.makedirs(OUT, exist_ok=True)
+RAW = TRAB + 'out/atletas_raw'
 man = json.load(open(RAW + '/manifest.json')); buf = open(RAW + '/raw.bin', 'rb').read()
 def arr(n):
     o, c, t = man['arrays'][n]; return np.frombuffer(buf, t, c, o)
@@ -50,7 +50,7 @@ def hairtex(n, im):
 for h in ('afro01', 'bob01', 'bob02', 'braid01', 'long01', 'ponytail01', 'short01', 'short02', 'short03', 'short04'):
     im = np.array(Image.open(glob.glob(f'{A}hair/{h}/*diffuse.png')[0]).convert('RGBA')); save(hairtex(h, im), 'cab_' + h, 78)
 save(hairtex('', None), 'cab_nada', 78)
-json.dump(cells, open('/home/claude/work/out/cells.json', 'w'))
+json.dump(cells, open(TRAB + 'out/cells.json', 'w'))
 # ---- máscaras do rosto (R barba, G bochecha/sardas, B pintura) e couro cabeludo
 z = np.load(RAW + '/refs.npz'); P = z['m']
 def raster(part, size, channels):
@@ -84,4 +84,4 @@ hl = 9.02 - .30 * sm(.30, .62, x) * 0 - .50 * sm(1.25, .95, zz) - .75 * sm(.55, 
 scalp = sm(hl - .05, hl + .07, y + .03 * np.sin(pos[..., 0] * 23) + .02 * np.sin(pos[..., 0] * 51 + 1))
 o = np.zeros((512, 512, 3), np.uint8); o[..., 0] = beard * 255; o[..., 1] = np.clip(chk, 0, 1) * 255; o[..., 2] = scalp * 255; o[~cov] = 0
 o = cv2.GaussianBlur(o, (0, 0), 1.2); save(o, 'mascara', 84)
-json.dump(dict(cells=cells), open(OUT + '/../cells.json', 'w'))
+

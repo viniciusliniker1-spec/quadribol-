@@ -2,8 +2,8 @@
 import json, os, sys
 import numpy as np, cv2
 from PIL import Image
-OUT = os.environ.get('TEX', '/home/claude/quadribol-/assets/tex'); S = 1024
-R = json.load(open('/home/claude/work/out/atletas_raw/manifest.json'))['rect']
+AQUI = os.path.dirname(os.path.abspath(__file__)); TRAB = os.environ.get('TRAB', os.path.join(AQUI, '..', 'trabalho')) + '/'; OUT = os.environ.get('TEX', os.path.join(AQUI, '..', 'assets', 'tex')); S = 1024
+R = json.load(open(TRAB + 'out/atletas_raw/manifest.json'))['rect']
 rng = np.random.RandomState(3)
 H = np.zeros((S, S), np.float32); AO = np.ones((S, S), np.float32); RO = np.full((S, S), .86, np.float32); ME = np.zeros((S, S), np.float32)
 def vn(shape, fx, fy, seed):

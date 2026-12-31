@@ -1,8 +1,8 @@
 // Asas de Ouro: cria níveis de detalhe e compacta a malha dos atletas em assets/atletas.bin
-import fs from 'node:fs';import zlib from 'node:zlib';import {createRequire} from 'node:module';import {pathToFileURL} from 'node:url';
-const req=createRequire(process.env.LAB||'/home/claude/work/lab/');const {MeshoptSimplifier:M}=await import(pathToFileURL(req.resolve('meshoptimizer')).href.replace('index.cjs','index.js'));await M.ready;
-const D=process.env.RAW||'/home/claude/work/out/atletas_raw',O=process.env.DST||'/home/claude/quadribol-/assets';
-const man=JSON.parse(fs.readFileSync(D+'/manifest.json'));const raw=fs.readFileSync(D+'/raw.bin');const cells=JSON.parse(fs.readFileSync('/home/claude/work/out/cells.json'));
+import fs from 'node:fs';import zlib from 'node:zlib';import {createRequire} from 'node:module';import {pathToFileURL,fileURLToPath} from 'node:url';
+const RAIZ=fileURLToPath(new URL('..',import.meta.url)),TRAB=process.env.TRAB||RAIZ+'trabalho';const req=createRequire(process.env.LAB||RAIZ);const {MeshoptSimplifier:M}=await import(pathToFileURL(req.resolve('meshoptimizer')).href.replace('index.cjs','index.js'));await M.ready;
+const D=process.env.RAW||TRAB+'/out/atletas_raw',O=process.env.DST||RAIZ+'assets';
+const man=JSON.parse(fs.readFileSync(D+'/manifest.json'));const raw=fs.readFileSync(D+'/raw.bin');const cells=JSON.parse(fs.readFileSync(TRAB+'/out/cells.json'));
 const TA={int16:Int16Array,uint16:Uint16Array,uint8:Uint8Array};
 const get=n=>{const [o,c,t]=man.arrays[n];const A=TA[t];return new A(raw.buffer.slice(raw.byteOffset+o,raw.byteOffset+o+c*A.BYTES_PER_ELEMENT));};
 const nB=man.nBase,q=man.q;const B=new Float32Array(nB*3),b=get('base'),mo=get('morphs');for(let i=0;i<nB*3;i++)B[i]=b[i]*q;
